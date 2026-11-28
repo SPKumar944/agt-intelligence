@@ -1295,7 +1295,7 @@ function bindUI() {
     else if (e.key === " ") { e.preventDefault(); togglePlay(); } else if (e.key === "Escape") { $("inspector").classList.add("hidden"); $("methodModal").classList.add("hidden"); }
   });
   // ---- icon rail: a full-height strip on the right edge; every major section is one icon, stacked top to bottom
-  const TITLES = { layersTab: "Data layers", expansionTab: "Expansion", modelTab: "Model" };
+  const TITLES = { layersTab: "Data layers", expansionTab: "Expansion", modelTab: "Model", mobilityTab: "Mobility" };
   const SIC = [[/population/i, "apartment-complex"], [/corridor/i, "road"], [/competitor/i, "flag"], [/business mix/i, "shopping-bags"], [/assessment|benchmark/i, "star"], [/residents are counted|adults by age/i, "library"], [/./, "pin"]];
   const sIcon = (t) => (SIC.find(([r]) => r.test(t)) || [])[1];
   const svg = (n) => '<svg viewBox="0 0 16 16">' + ((typeof ICONS !== "undefined" && ICONS[n]) || "") + "</svg>";

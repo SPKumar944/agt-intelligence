@@ -21,7 +21,6 @@
     const d = M.d, s = d.site, c = cur(), a = adj(), inb = d.inbound[M.day], mx = Math.max(1, ...c.top.map((t) => t.people));
     const fests = M.base.festivals.filter((f) => f.material), off = M.d !== M.base;
     el.innerHTML = `
-      <div class="mb-head"><div class="mb-model">Mobility</div></div>
       <div class="mb-focus"><div><div class="mb-l">${off ? "SELECTED AREA" : "STUDY SITE AREA"}</div><div class="mb-fn">${esc(s.name)}</div></div>${off ? `<button type="button" id="mbBack">Back to site</button>` : ""}</div>
       <div class="mb-seg" id="mbDir"><button data-v="in" class="${M.dir === "in" ? "on" : ""}">Visitors coming in</button><button data-v="out" class="${M.dir === "out" ? "on" : ""}">Residents going out</button></div>
       <div class="mb-seg" id="mbDay"><button data-v="weekday" class="${M.day === "weekday" ? "on" : ""}">Weekday</button><button data-v="weekend" class="${M.day === "weekend" ? "on" : ""}">Weekend</button></div>
