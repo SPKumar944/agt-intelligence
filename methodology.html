@@ -149,9 +149,9 @@
     <div class="wrap split">
       <div class="sticky-col rv"><span class="num">07</span><h2 class="h2 mt-s">Relative wealth</h2><p class="lede">How well-off an area is compared with the rest of India, as one of the demand mesh factors.</p></div>
       <div class="rv"><div class="prose">
-        <p>A wealth index is estimated for 2.4 km cells across India from satellite imagery, connectivity and household-survey data. In a study, each hexagon takes the value of the 2.4 km cell it sits in, with no smoothing, and is scored from 1 to 100 on the index range of -1.6 to 2.2. The map colours the score by the study's own spread, so differences inside a city stay visible.</p>
-        <p><strong>Use it to compare catchments</strong>, beside residents, daytime population and the commercial index. Because the source is 2.4 km wide, neighbouring hexagons in one cell share a value, so it should not be used to compare streets or single buildings.</p>
-        <p><strong>Status.</strong> The score is modelled, relative and area-level, not rupees. The data dates from around 2019 to 2021. Coverage is India only, clipped to the official Indian boundary, and uninhabited places have no value. All inputs are proprietary and licensed datasets, used only as aggregates.</p>
+        <p>A wealth index is estimated for 2.4 km cells across India from satellite imagery, connectivity and household-survey data. In a study, each hexagon is given a value interpolated between the surrounding grid points, so values change smoothly across the mesh, and is scored from 1 to 100 on the index range of -1.6 to 2.2. The map colours the score by the study's own spread, so differences inside a city stay visible.</p>
+        <p><strong>Use it to compare catchments</strong>, beside residents, daytime population and the commercial index. Because the source grid is 2.4 km wide, smoothing makes the map easier to read but adds no street-level detail, so it should not be used to compare streets or single buildings.</p>
+        <p><strong>Status.</strong> The score is modelled, relative and area-level, not rupees. The data dates from around 2019 to 2021. Coverage is India only, clipped to the official Indian boundary, and places more than 2.4 km from any grid point have no value. All inputs are proprietary and licensed datasets, used only as aggregates.</p>
       </div></div>
     </div>
   </section>
