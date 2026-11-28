@@ -21,6 +21,9 @@
     const d = M.d, s = d.site, c = cur(), a = adj(), inb = d.inbound[M.day], mx = Math.max(1, ...c.top.map((t) => t.people));
     const fests = M.base.festivals.filter((f) => f.material), off = M.d !== M.base;
     el.innerHTML = `
+      <div class="layer ${M.show ? "on" : ""}" id="mbLayer"><label class="layer-head"><input type="checkbox" id="mbShow" ${M.show ? "checked" : ""} />
+        <div><div class="layer-name">Mobility flows</div><div class="layer-desc">Origin areas and flows on the map</div></div>
+        <div class="layer-icon">${typeof ico === "function" ? ico("map-pin-route", null, 18, 1.4) : ""}</div></label></div>
       <div class="mb-focus"><div><div class="mb-l">${off ? "SELECTED AREA" : "STUDY SITE AREA"}</div><div class="mb-fn">${esc(s.name)}</div></div>${off ? `<button type="button" id="mbBack">Back to site</button>` : ""}</div>
       <div class="mb-seg" id="mbDir"><button data-v="in" class="${M.dir === "in" ? "on" : ""}">Visitors coming in</button><button data-v="out" class="${M.dir === "out" ? "on" : ""}">Residents going out</button></div>
       <div class="mb-seg" id="mbDay"><button data-v="weekday" class="${M.day === "weekday" ? "on" : ""}">Weekday</button><button data-v="weekend" class="${M.day === "weekend" ? "on" : ""}">Weekend</button></div>
@@ -37,15 +40,13 @@
         <div class="mb-bl">${inb.bands.filter((b) => b.share >= .005).map((b) => `<span>${esc(b.label)} <b>${(b.share * 100).toFixed(0)}%</b></span>`).join("")}</div></div>` : ""}
       <div class="section"><div class="section-title"><h4>Festival &amp; holiday effect</h4></div>
         <div class="mb-fest ${M.fest ? "" : "on"}" data-f=""><span>Normal day</span></div>
-        ${fests.map((f) => `<div class="mb-fest ${M.fest && M.fest.id === f.id ? "on" : ""}" data-f="${esc(f.id)}"><span>${esc(f.name)} <span class="mb-d">· ${esc(dateTxt(f.date))}</span></span><em class="${f.effect < 0 ? "neg" : "pos"}">${pct(f.effect)} <span class="mb-d">(${pct(f.low)} to ${pct(f.high)})</span></em></div>`).join("") || `<div class="mb-d" style="padding:6px 9px">No festival moves this state's movement beyond normal variation.</div>`}</div>
-      <label class="mb-chk"><input type="checkbox" id="mbShow" ${M.show ? "checked" : ""}/> Show flows on the map</label>
-      <div class="mb-more"><a href="whitepaper.html#layer-3-7" target="_blank" rel="noopener">How Mobility is modelled</a></div>`;
+        ${fests.map((f) => `<div class="mb-fest ${M.fest && M.fest.id === f.id ? "on" : ""}" data-f="${esc(f.id)}"><span>${esc(f.name)} <span class="mb-d">· ${esc(dateTxt(f.date))}</span></span><em class="${f.effect < 0 ? "neg" : "pos"}">${pct(f.effect)} <span class="mb-d">(${pct(f.low)} to ${pct(f.high)})</span></em></div>`).join("") || `<div class="mb-d" style="padding:6px 9px">No festival moves this state's movement beyond normal variation.</div>`}</div>`;
     el.classList.toggle("mb-busy", M.busy);
     $("mbDir").onclick = (e) => { const v = e.target.dataset.v; if (v) { M.dir = v; render(); redo(); } };
     $("mbDay").onclick = (e) => { const v = e.target.dataset.v; if (v) { M.day = v; render(); redo(); } };
     el.querySelectorAll(".mb-fest").forEach((r) => { r.onclick = () => { M.fest = M.base.festivals.find((f) => f.id === r.dataset.f) || null; render(); redo(); }; });
     el.querySelectorAll(".mb-row").forEach((r) => { r.onclick = () => openArea(r.dataset.pin); });
-    $("mbShow").onchange = (e) => { M.show = e.target.checked; redo(); };
+    $("mbShow").onchange = (e) => { M.show = e.target.checked; $("mbLayer").classList.toggle("on", M.show); redo(); };
     const bk = $("mbBack"); if (bk) bk.onclick = () => { M.d = M.base; render(); redo(); fit(); };
   }
 
