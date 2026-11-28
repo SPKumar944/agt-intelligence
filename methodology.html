@@ -147,11 +147,11 @@
 
   <section class="section" id="wealth">
     <div class="wrap split">
-      <div class="sticky-col rv"><span class="num">07</span><h2 class="h2 mt-s">Relative wealth</h2><p class="lede">How well-off an area is compared with the rest of India, as one of the demand mesh factors.</p></div>
+      <div class="sticky-col rv"><span class="num">07</span><h2 class="h2 mt-s">Affluence index</h2><p class="lede">How well-off each part of a catchment is, as one of the demand mesh factors.</p></div>
       <div class="rv"><div class="prose">
-        <p>A wealth index is estimated for 2.4 km cells across India from satellite imagery, connectivity and household-survey data. In a study, each hexagon is given a value interpolated between the surrounding grid points, so values change smoothly across the mesh, and is scored from 1 to 100 on the index range of -1.6 to 2.2. The map colours the score by the study's own spread, so differences inside a city stay visible.</p>
-        <p><strong>Use it to compare catchments</strong>, beside residents, daytime population and the commercial index. Because the source grid is 2.4 km wide, smoothing makes the map easier to read but adds no street-level detail, so it should not be used to compare streets or single buildings.</p>
-        <p><strong>Status.</strong> The score is modelled, relative and area-level, not rupees. The data dates from around 2019 to 2021. Coverage is India only, clipped to the official Indian boundary, and places more than 2.4 km from any grid point have no value. All inputs are proprietary and licensed datasets, used only as aggregates.</p>
+        <p>A wealth index estimated on a 2.4 km grid for all of India gives a smooth base, scored from 1 to 100. A ridge regression, fitted across studies, relates that grid to the study's own mesh layers: resident count, street footfall, retail synergy, commercial and residential indices, competitors, age mix, dining outlets and floor area. Inside each 2.4 km cell, hexagons move up or down by what those layers say about them, relative to the cell average, so the cell average is kept and no hexagon moves by more than 12 points.</p>
+        <p><strong>Accuracy.</strong> On a city the model had not seen, it explains about 31% of the variation in cell wealth (correlation 0.56), a moderate fit. It is trained on 14 studies in Bengaluru, Gurugram and Pune, and is refitted as more studies arrive, so read it with more care elsewhere.</p>
+        <p><strong>Use it to compare catchments and parts of a catchment</strong>, beside residents, daytime population and the commercial index. It is modelled, relative and area-level, not income and not rupees. The base data dates from around 2019 to 2021, covers India only (clipped to the official Indian boundary) and has no value more than 2.4 km from a grid point. All inputs are proprietary and licensed datasets, used only as aggregates. The index is built automatically for every new study.</p>
       </div></div>
     </div>
   </section>
