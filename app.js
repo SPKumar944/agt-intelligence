@@ -93,6 +93,7 @@ const PAL = {
   syn: ramp3("#e5f4ee", "#3fa37a", "#12513a"),
   net: ramp3("#f3e8f5", "#a64ca6", "#4a1450"),
   cann: ramp3("#fbe9e5", "#d9644a", "#6d1f12"),
+  wealth: ramp3("#e8a25c", "#eceff3", "#1f4e8c"),
 };
 const SUIT = [[75, "#053060", "Prime 75–100"], [60, "#1a6ab5", "High 60–74"], [45, "#74b8ec", "Moderate 45–59"], [0, "#daeeff", "Low <45"]];
 const COMP_TIER = { "Artisanal/Premium": "#7c3aed", "Mass-Premium": "#db2777", "Classic Thick Shakes": "#ea580c",
@@ -220,6 +221,7 @@ const HEX_MODES = {
   s: { label: "Seniors 60+", kind: "seq", pal: "seniors", field: "s" },
   floating: { label: "Floating adults share", kind: "seq", pal: "work", calc: (i) => { const p = D.hexes.pop[i]; return p ? D.hexes.floating_adults[i] / p : 0; }, pct: true },
   com_workers: { label: "Daytime workforce", kind: "seq", pal: "work", field: "com_workers" },
+  wealth: { label: "Relative wealth (2.4 km cells)", kind: "seq", pal: "wealth", field: "rwi_score" },
   mean_daily_footfall: { label: "Street footfall (modelled)", kind: "seq", pal: "foot", field: "mean_daily_footfall" },
   res_idx: { label: "Residential index", kind: "idx", pal: "res", field: "res_idx" },
   com_idx: { label: "Commercial index", kind: "idx", pal: "com", field: "com_idx" },
@@ -601,7 +603,7 @@ function inspect(info) {
         + sec("People", [["Land use", dec(hx.cls, i)], ["Residents", g("pop")], ["Daytime pop", g("day_pop")], ["Core adult base", g("adults_core")], ["Floating adults", g("floating_adults")],
             ["IT intensity", pc("it_intensity")], ["Kids 0–14", g("k")], ["Youth 15–24", g("y")], ["Working 25–59", g("w")], ["Seniors 60+", g("s")], ["Workforce", g("com_workers")]])
         + sec("Built space & footfall", [["Office floor", g("off_m2", 0, " m²")], ["Commercial floor", g("com_m2", 0, " m²")], ["Residential floor", g("res_built_m2", 0, " m²")],
-            ["Businesses", g("n_pois")], ["Street footfall / day", g("mean_daily_footfall")], ["Res / Com / Syn idx", hx.res_idx ? `${fmt(hx.res_idx[i], 0)} / ${fmt(hx.com_idx[i], 0)} / ${fmt(hx.syn_idx[i], 0)}` : null]])
+            ["Businesses", g("n_pois")], ["Street footfall / day", g("mean_daily_footfall")], ["Res / Com / Syn idx", hx.res_idx ? `${fmt(hx.res_idx[i], 0)} / ${fmt(hx.com_idx[i], 0)} / ${fmt(hx.syn_idx[i], 0)}` : null], ["Relative wealth (2.4 km)", hx.rwi_score && hx.rwi_score[i] ? `${hx.rwi_score[i]} / 100` : null]])
         + sec("Around this cell · within 1.5 km", [["Residents", g("pop_15k")], ["Kids", g("kids_15k")], ["Youth", g("youth_15k")], ["Workforce", g("workforce_15k")],
             ["Target demand", g("target_demand_15k")], ["Floating adults", g("floating_15k")], ["Direct competitors", g("comp_count")], ["All competitors", g("comp_all_count")],
             ["Dining", g("dining_count")], ["Kids & family", g("kids_count")], ["Schools & colleges", g("education_count")], ["Rail / metro", g("transit_rail_count")],
@@ -1191,6 +1193,7 @@ function renderMethod() {
     ${row("Street footfall", "Gravity model", "Road class × business pull (profile weights) × transit × residents; 24 h curves", "MODELLED")}
     ${row("Business demand", "Profile demand curve", "Footfall × hourly propensity of the product", "MODELLED")}
     ${row("Day-of-week", "Dashboard modifiers", "Fri evening ×1.2, Sun family peak ×1.04", "MODELLED")}
+    ${D.hexes.rwi_score ? row("Relative wealth", "Wealth model", "2.4 km cells, scored 1–100 · each hexagon takes the value of the cell it sits in · proprietary datasets", "MODELLED") : ""}
     ${window.AGTMobility && AGTMobility.available() ? row("Mobility", "Calendar-conditioned spatial interaction model", "Pincode-to-pincode flows, distance decay fitted per district, festival effects pooled per state (90% range) · proprietary datasets", "MODELLED") : ""}
     ${row("Suitability & projections", "Competitive interaction (Huff/MCI) + multi-criteria score", `Percentile scores; ${esc(bz.demand?.unit || "units")} from baseline ${fmt(eco.baseline_daily_units)}/day`, "MODELLED")}
     ${row("Google ratings", src.google, "Needs a Places API key", "OBSERVED")}</table>
