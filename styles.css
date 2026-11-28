@@ -684,3 +684,10 @@ body { font-size: 13px; letter-spacing: -.01em; -webkit-font-smoothing: antialia
 .mb-fest { font-size: 12.5px; } .mb-d { color: var(--text-3); font-weight: 400; font-size: inherit; }
 .mb-bl { font-size: 11.5px; } .mb-sub { font-size: 12px; }
 .mb-det { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 9px; font-size: 12px; color: var(--text-2); } .mb-det summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; } .mb-det summary::after { content: "⌄"; color: var(--text-3); } .mb-det[open] summary::after { content: "⌃"; } .mb-det p { margin: 8px 0 0; line-height: 1.5; color: var(--text-3); }
+.mb-model { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.mb-focus { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 9px 12px; margin-top: 8px; }
+.mb-fn { font-size: 14px; font-weight: 650; margin-top: 2px; }
+.mb-focus button { border: 0; background: var(--text); color: var(--surface); font: 600 11.5px var(--font); padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.mb-row { cursor: pointer; border-radius: 7px; } .mb-row:hover { background: var(--surface-2); }
+.mb-more { margin-top: 12px; font-size: 12.5px; } .mb-more a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+#mobilityTab.mb-busy { opacity: .55; pointer-events: none; transition: opacity .15s; }

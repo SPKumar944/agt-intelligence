@@ -455,6 +455,7 @@ function redraw() { if (overlay && D) overlay.setProps({ layers: layers() }); up
 /* ----------------------------------------------------------------- tooltip & inspector */
 function tooltip({ object, layer, index }) {
   if (!layer || (object == null && index < 0)) return null;
+  if (layer && /^mob-/.test(layer.id)) return layer.id === "mob-areas" && window.AGTMobility ? AGTMobility.tip({ object, layer, index }) : null;
   if (object && object.cluster) return { html: `<div class="tt-t">${ico(layerIcon(layer.id), null, 14, 1.5)}${fmt(object.count)} ${esc(clusterName(layer.id))} here</div><div class="tt-s">Zoom in or click to see them all</div>`, className: "deck-tooltip" };
   const st = D.streets, hx = D.hexes, P = D.pois;
   let t = "", s = "";
@@ -570,6 +571,7 @@ const clusterName = (id) => ({ competitors: "competitors", dining: "dining place
   || (((B().custom_layers || []).find((c) => "custom_" + c.id === id) || {}).label || "places");
 function inspect(info) {
   if (!info || !info.layer || info.object == null) return;
+  if (/^mob-/.test(info.layer.id)) { if (window.AGTMobility && info.layer.id === "mob-areas") AGTMobility.pick(info); return; }
   if (info.object.cluster) {                                  // zoom to where this group splits apart
     const e = _clusters.get(info.layer.id), z = e ? e.idx.getClusterExpansionZoom(info.object.cid) : map.getZoom() + 2;
     map.easeTo({ center: [info.object.lng, info.object.lat], zoom: Math.min(Math.max(z, map.getZoom() + 1) + 0.1, 18), duration: 700 });
@@ -1189,6 +1191,7 @@ function renderMethod() {
     ${row("Street footfall", "Gravity model", "Road class × business pull (profile weights) × transit × residents; 24 h curves", "MODELLED")}
     ${row("Business demand", "Profile demand curve", "Footfall × hourly propensity of the product", "MODELLED")}
     ${row("Day-of-week", "Dashboard modifiers", "Fri evening ×1.2, Sun family peak ×1.04", "MODELLED")}
+    ${window.AGTMobility && AGTMobility.available() ? row("Mobility", "Calendar-conditioned spatial interaction model", "Pincode-to-pincode flows, distance decay fitted per district, festival effects pooled per state (90% range) · proprietary datasets", "MODELLED") : ""}
     ${row("Suitability & projections", "Competitive interaction (Huff/MCI) + multi-criteria score", `Percentile scores; ${esc(bz.demand?.unit || "units")} from baseline ${fmt(eco.baseline_daily_units)}/day`, "MODELLED")}
     ${row("Google ratings", src.google, "Needs a Places API key", "OBSERVED")}</table>
     ${(window.AGT_LEGAL ? `<details class="legal-d"><summary><span>Privacy, data use and terms</span><i aria-hidden="true"></i></summary><div class="legal-m">${window.AGT_LEGAL.items.map(([h, b], k) => `<p><b>${k + 1}. ${esc(h)}.</b> ${esc(b)}</p>`).join("")}<p class="legal-u">Last updated ${esc(window.AGT_LEGAL.updated)}. See also the <a href="whitepaper.html#governance" target="_blank" rel="noopener">white paper</a> and the <a href="methodology.html#legal" target="_blank" rel="noopener">methodology page</a>.</p></div></details>` : "")}`;
@@ -1245,7 +1248,7 @@ async function loadSite(id, isNewBusiness = false) {
   document.querySelector(".tl-marks").innerHTML = [[3, "Night quiet"], [8, "Morning transit"], [13, "Lunch rush"], [16, "Afternoon"],
     [pk[0], DEM().peak_label || "Evening peak"]].map(([h, l]) => `<span>${hh(h)} ${esc(l)}</span>`).join("");
   renderSite(); renderLayersPanel(); renderExpansion(); renderModelTab(); renderLegend(); renderMethod(); updateTime();
-  if (window.AGTMobility) await AGTMobility.load(base);
+  if (window.AGTMobility) { await AGTMobility.load(base); if (AGTMobility.available()) renderMethod(); }
   map.jumpTo({ center: site.centre, zoom: 14.2 });
   $("loader").classList.add("hidden");
 }
