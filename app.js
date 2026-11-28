@@ -1193,7 +1193,7 @@ function renderMethod() {
     ${row("Street footfall", "Gravity model", "Road class × business pull (profile weights) × transit × residents; 24 h curves", "MODELLED")}
     ${row("Business demand", "Profile demand curve", "Footfall × hourly propensity of the product", "MODELLED")}
     ${row("Day-of-week", "Dashboard modifiers", "Fri evening ×1.2, Sun family peak ×1.04", "MODELLED")}
-    ${D.hexes.affluence ? row("Affluence index", "Affluence model", "Wealth grid (2.4 km) refined with this study's own mesh layers, scored 1–100 · cell averages kept · proprietary datasets", "MODELLED") : ""}
+    ${D.hexes.affluence ? row("Affluence index", "Affluence model", "Wealth grid (2.4 km) refined with this study's own mesh layers, scored 1–100 · local level kept · proprietary datasets", "MODELLED") : ""}
     ${window.AGTMobility && AGTMobility.available() ? row("Mobility", "Calendar-conditioned spatial interaction model", "Pincode-to-pincode flows, distance decay fitted per district, festival effects pooled per state (90% range) · proprietary datasets", "MODELLED") : ""}
     ${row("Suitability & projections", "Competitive interaction (Huff/MCI) + multi-criteria score", `Percentile scores; ${esc(bz.demand?.unit || "units")} from baseline ${fmt(eco.baseline_daily_units)}/day`, "MODELLED")}
     ${row("Google ratings", src.google, "Needs a Places API key", "OBSERVED")}</table>
