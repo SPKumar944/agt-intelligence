@@ -1,6 +1,6 @@
 /* City brief — an editorial data page. Deliberately unlike the marketing pages: serif display numerals, mono labels,
    chapter rail, one warm accent for "heat". Works in dark (default) and light. */
-.cp { --hot: #ffb347; --cold: #7aa8ff; --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; --rule: color-mix(in srgb, var(--ink) 14%, transparent); }
+.cp { --hot: #ffb347; --cold: #7aa8ff; --serif: "Newsreader", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; --rule: color-mix(in srgb, var(--ink) 14%, transparent); }
 :root[data-theme="light"] .cp, :root:not([data-theme]) .cp { --hot: #d9480f; --cold: #1c64d9; }
 .cp-loading { min-height: 70vh; display: grid; place-items: center; color: var(--ink-3); font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .cp main, main#cp { display: block; }

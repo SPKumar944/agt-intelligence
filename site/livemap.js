@@ -7,7 +7,7 @@
   const TILES = { dark: ES + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", light: ES + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}" };
   const LABELS = { dark: ES + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", light: ES + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}" };
   const ATTR = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-  const dark = () => document.documentElement.dataset.theme !== "light";
+  const dark = () => document.documentElement.dataset.theme === "dark";
   let loading = null;
   function load() {
     if (window.L && window.L.map) return Promise.resolve();

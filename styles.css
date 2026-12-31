@@ -691,3 +691,4 @@ body { font-size: 13px; letter-spacing: -.01em; -webkit-font-smoothing: antialia
 .mb-row { cursor: pointer; border-radius: 7px; } .mb-row:hover { background: var(--surface-2); }
 .mb-more { margin-top: 12px; font-size: 12.5px; } .mb-more a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 #mobilityTab.mb-busy { opacity: .55; pointer-events: none; transition: opacity .15s; }
+.pdf-row{display:flex;gap:8px;margin:0 0 6px}.pdf-row .ghost-btn{flex:1}.pdf-sel{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line,#d8d8d8);border-radius:8px;background:transparent;color:inherit;font:inherit}.pdf-msg{font-size:11px;opacity:.7;margin-bottom:8px}.pdf-msg:empty{display:none}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>India Boundaries · AGT Intelligence</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<style>
+  :root { --bg:#0b0b0c; --card:rgba(24,24,26,.94); --line:#2c2c2e; --fg:#f5f5f7; --mut:#a1a1a6; --acc:#f5f5f7; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Arial,sans-serif; }
+  #map { position:absolute; inset:0; }
+  .panel { position:absolute; z-index:5; left:14px; top:14px; bottom:14px; width:330px; background:var(--card); backdrop-filter:blur(12px); border-radius:16px; padding:16px; box-shadow:0 10px 32px rgba(0,0,0,.45); overflow:auto; }
+  h1 { font-size:16px; margin:0 0 2px; font-weight:650; letter-spacing:-.01em; } .sub { font-size:11.5px; color:var(--mut); line-height:1.45; }
+  .lab { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); margin:16px 0 6px; }
+  .seg { display:flex; background:#2c2c2e; border-radius:9px; padding:2px; gap:2px; }
+  .seg button { flex:1; border:0; background:none; color:var(--mut); font:600 12px inherit; font-family:inherit; padding:7px 4px; border-radius:7px; cursor:pointer; }
+  .seg button.on { background:var(--fg); color:#111; }
+  select, input[type=text] { width:100%; box-sizing:border-box; background:#2c2c2e; color:var(--fg); border:0; border-radius:9px; padding:9px 10px; font:13px inherit; font-family:inherit; outline:none; }
+  .bar { height:9px; border-radius:5px; margin-top:6px; background:linear-gradient(90deg,#2a2a40,#4b3b8f,#b43c78,#ff8c3c,#ffe678); }
+  .ticks { display:flex; justify-content:space-between; font-size:10px; color:var(--mut); margin-top:4px; }
+  .row { display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12.5px; }
+  .sw { width:34px; height:20px; border-radius:11px; background:#3a3a3c; position:relative; cursor:pointer; border:0; padding:0; } .sw::after { content:""; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.15s; } .sw.on { background:#30d158; } .sw.on::after { left:16px; }
+  #res { margin-top:6px; } #res button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--fg); font:12.5px inherit; font-family:inherit; padding:7px 8px; border-radius:8px; cursor:pointer; } #res button:hover { background:#2c2c2e; } #res small { color:var(--mut); }
+  #info { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+  #info h2 { font-size:15px; margin:0 0 2px; } #info .k { display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-size:12px; margin-top:10px; } #info .k span { color:var(--mut); } #info .k b { font-weight:600; text-align:right; }
+  .note { font-size:10.5px; color:#8e8e93; line-height:1.5; margin-top:16px; border-top:1px solid var(--line); padding-top:10px; }
+  #tip { position:absolute; z-index:6; pointer-events:none; display:none; background:rgba(0,0,0,.9); border-radius:10px; padding:8px 11px; font-size:12px; line-height:1.5; max-width:240px; } #tip b { font-size:13px; }
+  #load { position:absolute; z-index:9; left:50%; top:16px; transform:translateX(-50%); background:var(--card); border-radius:20px; padding:8px 16px; font-size:12px; display:none; }
+  .maplibregl-ctrl-bottom-right { right:6px; }
+  @media (max-width:760px) { .panel { width:auto; right:14px; bottom:auto; max-height:46vh; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="load">Loading…</div>
+<div id="tip"></div>
+<div class="panel">
+  <h1>India administrative boundaries</h1>
+  <div class="sub">States, districts and every pincode area, with the attributes we hold. Click an area for its details.</div>
+  <div class="lab">Level</div>
+  <div class="seg" id="lvl"><button data-l="states">States</button><button data-l="districts" class="on">Districts</button><button data-l="pincodes">Pincodes</button></div>
+  <div class="lab">Colour by</div>
+  <select id="by"></select>
+  <div class="bar"></div><div class="ticks"><span id="t0">low</span><span id="t1">high</span></div>
+  <div class="lab">Find</div>
+  <input type="text" id="q" placeholder="State, district, pincode or office…" autocomplete="off" />
+  <div id="res"></div>
+  <div class="row"><span>Show boundary lines</span><button class="sw on" id="lines" aria-label="Boundary lines"></button></div>
+  <div class="row"><span>Show state outline</span><button class="sw on" id="sout" aria-label="State outline"></button></div>
+  <div id="info"></div>
+  <div class="note">Population is modelled from a 100 m residents grid summed inside each area; it is not a census count. Districts follow the GADM 2022 release. Pincode areas come from India Post. Licences of some sources are non-commercial: internal use only.</div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const FIELDS = {
+  states: [["pop","Population (modelled)"],["den","People per km²"],["area","Area km²"],["pl","Places"],["pin","Pincodes"],["dist","Districts"],["off","Post offices"]],
+  districts: [["pop","Population (modelled)"],["den","People per km²"],["area","Area km²"],["pl","Places"],["pin","Pincodes"],["off","Post offices"]],
+  pincodes: [["pop","Population (modelled)"],["den","People per km²"],["a","Area km²"],["pl","Places"],["off","Post offices"]],
+};
+const LABEL = { pop:"Population (modelled)", den:"People per km²", area:"Area km²", a:"Area km²", pl:"Places", pin:"Pincodes", dist:"Districts", off:"Post offices" };
+const COLS = ["#2a2a40","#4b3b8f","#b43c78","#ff8c3c","#ffe678"];
+const data = {}, loaded = {};
+let level = "districts", field = "pop", map, sel = null;
+const nf = (v) => v == null ? "–" : (+v).toLocaleString("en-IN");
+const NAME = (l, p) => l === "states" ? p.n : l === "districts" ? p.n : p.p;
+const SUB = (l, p) => l === "states" ? "State / UT" : l === "districts" ? p.st + " · " + p.type : (p.o || "") + " · " + (p.d || "") + ", " + (p.s || "");
+
+function stops(l, f) {            // colour breaks from quantiles so a few huge areas do not wash everything out
+  const v = data[l].features.map((x) => x.properties[f]).filter((x) => x != null && x > 0).sort((a, b) => a - b);
+  if (!v.length) return [0, 1, 2, 3, 4];
+  const q = (p) => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1)))];
+  const s = [q(0.02), q(0.25), q(0.5), q(0.8), q(0.98)];
+  for (let i = 1; i < s.length; i++) if (s[i] <= s[i - 1]) s[i] = s[i - 1] * 1.0001 + 1e-6;
+  return s;
+}
+function paint() {
+  if (!loaded[level]) return;
+  const s = stops(level, field), expr = ["case", ["==", ["coalesce", ["get", field], 0], 0], "#1c1c1e", ["interpolate", ["linear"], ["get", field], ...s.flatMap((x, i) => [x, COLS[i]])]];
+  map.setPaintProperty("fill-" + level, "fill-color", expr);
+  $("t0").textContent = nf(Math.round(s[0])); $("t1").textContent = nf(Math.round(s[4]));
+}
+function show() {
+  for (const l of ["states", "districts", "pincodes"]) {
+    const on = l === level;
+    if (map.getLayer("fill-" + l)) map.setLayoutProperty("fill-" + l, "visibility", on ? "visible" : "none");
+    if (map.getLayer("line-" + l)) map.setLayoutProperty("line-" + l, "visibility", on && $("lines").classList.contains("on") ? "visible" : "none");
+  }
+  map.setLayoutProperty("sout", "visibility", $("sout").classList.contains("on") ? "visible" : "none");
+}
+async function ensure(l) {
+  if (loaded[l]) return;
+  $("load").style.display = "block"; $("load").textContent = l === "pincodes" ? "Loading 19,312 pincode areas (20 MB)…" : "Loading…";
+  data[l] = await (await fetch("data/boundaries/" + l + ".geojson")).json();
+  data[l].features.forEach((f, i) => f.id = i);
+  map.addSource("src-" + l, { type: "geojson", data: data[l], promoteId: undefined });
+  map.addLayer({ id: "fill-" + l, type: "fill", source: "src-" + l, paint: { "fill-color": "#333", "fill-opacity": 0.82 } }, "sout");
+  map.addLayer({ id: "line-" + l, type: "line", source: "src-" + l, paint: { "line-color": "#0b0b0c", "line-width": l === "pincodes" ? 0.35 : 0.6, "line-opacity": 0.9 } }, "sout");
+  map.addLayer({ id: "hi-" + l, type: "line", source: "src-" + l, paint: { "line-color": "#fff", "line-width": 2.2 }, filter: ["==", ["get", l === "pincodes" ? "p" : "n"], "\u0000"] }, "sout");
+  map.on("mousemove", "fill-" + l, (e) => tip(e, l));
+  map.on("mouseleave", "fill-" + l, () => { $("tip").style.display = "none"; map.getCanvas().style.cursor = ""; });
+  map.on("click", "fill-" + l, (e) => pick(l, e.features[0].properties, e.features[0].geometry));
+  loaded[l] = true; $("load").style.display = "none";
+}
+function fields(l) { const el = $("by"); el.innerHTML = FIELDS[l].map(([k, n]) => `<option value="${k}">${n}</option>`).join(""); if (!FIELDS[l].some(([k]) => k === field)) field = "pop"; el.value = field; }
+async function setLevel(l) {
+  level = l; document.querySelectorAll("#lvl button").forEach((b) => b.classList.toggle("on", b.dataset.l === l));
+  await ensure(l); fields(l); paint(); show(); clearSel();
+}
+function tip(e, l) {
+  const p = e.features[0].properties; map.getCanvas().style.cursor = "pointer"; const t = $("tip");
+  t.style.display = "block"; t.style.left = e.point.x + 16 + "px"; t.style.top = e.point.y + 12 + "px";
+  t.innerHTML = `<b>${NAME(l, p)}</b><br>${SUB(l, p)}<br>${LABEL[field]}: <b>${nf(p[field])}</b>`;
+}
+function bbox(g) { let a = 180, b = 90, c = -180, d = -90; (function w(x) { if (typeof x[0] === "number") { a = Math.min(a, x[0]); c = Math.max(c, x[0]); b = Math.min(b, x[1]); d = Math.max(d, x[1]); } else x.forEach(w); })(g.coordinates); return [[a, b], [c, d]]; }
+function clearSel() { sel = null; $("info").innerHTML = ""; for (const l of ["states", "districts", "pincodes"]) if (map.getLayer("hi-" + l)) map.setFilter("hi-" + l, ["==", ["get", l === "pincodes" ? "p" : "n"], "\u0000"]); }
+function pick(l, p, g, fit) {
+  sel = { l, p }; const key = l === "pincodes" ? "p" : "n";
+  map.setFilter("hi-" + l, ["==", ["get", key], p[key]]);
+  if (fit && g) map.fitBounds(bbox(g), { padding: { top: 60, bottom: 60, left: 380, right: 60 }, maxZoom: l === "pincodes" ? 13 : 10, duration: 800 });
+  const rows = l === "states" ? [["Code", p.code], ["Area km²", nf(p.area)], ["Districts", nf(p.dist)], ["Pincodes", nf(p.pin)], ["Post offices", nf(p.off)], ["Population (modelled)", nf(p.pop)], ["People per km²", nf(p.den)], ["Places", nf(p.pl)]]
+    : l === "districts" ? [["State", p.st], ["Type", p.type], ["HASC code", p.hasc], ["Area km²", nf(p.area)], ["Pincodes", nf(p.pin)], ["Post offices", nf(p.off)], ["Population (modelled)", nf(p.pop)], ["People per km²", nf(p.den)], ["Places", nf(p.pl)]]
+    : [["Main office", p.o], ["State", p.s], ["Postal district", p.d], ["District (GADM)", p.g], ["Circle", p.c], ["Area km²", nf(p.a)], ["Population (modelled)", nf(p.pop)], ["People per km²", nf(p.den)], ["Places", nf(p.pl)], ["Post offices", nf(p.off)]];
+  $("info").innerHTML = `<h2>${NAME(l, p)}</h2><div class="sub">${SUB(l, p)}</div><div class="k">${rows.map(([a, b]) => `<span>${a}</span><b>${b == null || b === "null" ? "–" : b}</b>`).join("")}</div>`;
+}
+async function search(q) {
+  q = q.trim().toLowerCase(); const res = $("res"); if (q.length < 2) { res.innerHTML = ""; return; }
+  if (/^\d/.test(q)) await ensure("pincodes"); else if (q.length >= 3) { await ensure("districts"); await ensure("states"); }
+  const hits = [];
+  for (const l of ["states", "districts", "pincodes"]) {
+    if (!loaded[l]) continue;
+    for (const f of data[l].features) {
+      const p = f.properties, s = l === "pincodes" ? (p.p + " " + (p.o || "")).toLowerCase() : (p.n + " " + (p.st || "")).toLowerCase();
+      if (s.includes(q)) { hits.push([l, f]); if (hits.length >= 12) break; }
+    }
+    if (hits.length >= 12) break;
+  }
+  window._hits = hits;
+  res.innerHTML = hits.map(([l, f], i) => `<button data-i="${i}">${NAME(l, f.properties)} <small>${SUB(l, f.properties)}</small></button>`).join("") || `<small style="color:#a1a1a6;padding:6px 8px;display:block">No match</small>`;
+}
+$("q").addEventListener("input", (e) => search(e.target.value));
+$("res").addEventListener("click", async (e) => { const b = e.target.closest("button"); if (!b) return; const [l, f] = window._hits[+b.dataset.i]; if (l !== level) await setLevel(l); pick(l, f.properties, f.geometry, true); });
+$("lvl").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setLevel(b.dataset.l); });
+$("by").addEventListener("change", (e) => { field = e.target.value; paint(); });
+$("lines").onclick = () => { $("lines").classList.toggle("on"); show(); };
+$("sout").onclick = () => { $("sout").classList.toggle("on"); show(); };
+
+map = new maplibregl.Map({ container: "map", style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json", center: [79.5, 22.5], zoom: 4.2, minZoom: 3, maxBounds: [[60, 0], [100, 40]] });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+map.on("load", async () => {
+  const st = await (await fetch("data/boundaries/states.geojson")).json(); data.states = st; st.features.forEach((f, i) => f.id = i);
+  map.addSource("src-states", { type: "geojson", data: st });
+  map.addLayer({ id: "sout", type: "line", source: "src-states", paint: { "line-color": "#ffffff", "line-width": 1.2, "line-opacity": 0.75 } });
+  map.addLayer({ id: "fill-states", type: "fill", source: "src-states", paint: { "fill-color": "#333", "fill-opacity": 0.82 }, layout: { visibility: "none" } }, "sout");
+  map.addLayer({ id: "line-states", type: "line", source: "src-states", paint: { "line-color": "#0b0b0c", "line-width": 0.8 }, layout: { visibility: "none" } }, "sout");
+  map.addLayer({ id: "hi-states", type: "line", source: "src-states", paint: { "line-color": "#fff", "line-width": 2.2 }, filter: ["==", ["get", "n"], "\u0000"] }, "sout");
+  map.on("mousemove", "fill-states", (e) => tip(e, "states")); map.on("mouseleave", "fill-states", () => { $("tip").style.display = "none"; });
+  map.on("click", "fill-states", (e) => pick("states", e.features[0].properties, e.features[0].geometry));
+  loaded.states = true; await setLevel("districts");
+});
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@
   if (head) head.outerHTML = `
   <header class="site-header" id="siteHeader">
     <div class="wrap">
-      <a class="logo" href="home.html">${LOGO}AGT Intelligence</a>
+      <a class="logo" href="home.html">${LOGO}<span>AGT<span class="logo-sub">Intelligence</span></span></a>
       <ul class="mainnav">
         <li class="has-menu" id="platMenu">
           <button type="button" aria-expanded="false" aria-haspopup="true" class="${onPlatform ? "active" : ""}">Platform
@@ -58,7 +58,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="foot-grid">
-        <div><a class="logo" href="home.html">${LOGO}AGT Intelligence</a>
+        <div><a class="logo" href="home.html">${LOGO}<span>AGT<span class="logo-sub">Intelligence</span></span></a>
           <p>Location intelligence for retail: trade areas, forecasts, cannibalisation and whitespace — each with the evidence behind it.</p></div>
         <div><h5>Platform</h5><ul><li><a href="platform.html">Overview</a></li>${PLATFORM.map((p) => `<li><a href="${p.href}">${p.t}</a></li>`).join("")}</ul></div>
         <div><h5>Company</h5><ul>${NAV.map((n) => `<li><a href="${n.href}">${n.t}</a></li>`).join("")}</ul></div>

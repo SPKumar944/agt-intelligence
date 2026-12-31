@@ -1082,6 +1082,7 @@ function renderExpansion() {
   $("expansionTab").querySelectorAll("[data-candtoggle]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); b.closest(".cand").classList.toggle("open"); });
   tidy($("expansionTab")); bindLayerControls($("expansionTab"));
   $("expansionTab").querySelectorAll("[data-plan]").forEach((el) => el.onclick = () => openPlanPick(el.dataset.plan).catch(fail));
+  fillPdfBox();
   $("showSuit").onclick = () => { S.hexMode = "suit_score"; S.hexModes = ["suit_score"]; S.on.hexes = true; S.hexOpacity = 0.7; S.openGroups.add("mesh"); buildHexScale(); renderLayersPanel(); renderHexLegend(); redraw(); };
 }
 function selectCandidate(id, fly) {
@@ -1445,3 +1446,21 @@ function fail(e) { console.error(e); $("loaderText").innerHTML = `Could not load
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { track("session.hide", active); flush(); } else lastTick = Date.now(); });
   addEventListener("pagehide", () => { track("session.end", active); flush(); });
 })();
+
+// Report PDFs (made automatically for every study): executive report + a detailed report per recommended location.
+function fillPdfBox() {
+  const box = $("pdfBox"); if (!box || !window.AGT || !AGT.token || !AGT.token()) return;
+  const ns = [...new Set((D.layers.candidates || []).map((c) => c.plan_rank || c.rank).filter(Boolean))].sort((a, b) => a - b);
+  box.innerHTML = `<div class="pdf-row"><button class="ghost-btn" id="pdfExec">Executive report (PDF)</button>${ns.length ? `<select id="pdfLoc" class="pdf-sel"><option value="">Detailed report…</option>${ns.map((n) => `<option value="${n}">Location ${n}</option>`).join("")}</select>` : ""}</div><div class="pdf-msg" id="pdfMsg"></div>`;
+  const get = async (path, label) => {
+    const m = $("pdfMsg"); m.textContent = "Preparing " + label + "…";
+    try {
+      const r = await fetch(AGT.url("/api/pdf/" + BIZ + "/" + S.siteId + path), { headers: { Authorization: "Bearer " + AGT.token() } });
+      if (!r.ok) { let e = {}; try { e = await r.json(); } catch (x) { /* not json */ } m.textContent = e.error || "The PDF is not available."; return; }
+      const b = await r.blob(), a = document.createElement("a"), cd = r.headers.get("Content-Disposition") || "", fn = (cd.match(/filename="([^"]+)"/) || [])[1] || "report.pdf";
+      a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); m.textContent = "";
+    } catch (x) { m.textContent = "Could not reach the server. Try again."; }
+  };
+  $("pdfExec").onclick = () => get("", "executive report");
+  const sel = $("pdfLoc"); if (sel) sel.onchange = () => { if (sel.value) get("/loc/" + sel.value, "location " + sel.value + " report"); sel.value = ""; };
+}
